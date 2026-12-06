@@ -7,16 +7,8 @@ const ROUTES_FILE = 'data/routes_subway_SIR_Path_LIRR_MNR.min.geojson';
 const TRANSIT_COLOR = '#000000'; // black -- routes and stations share it
 const COLOR_SCHEME_KEY = 'land';
 
-// The 20 percentile bins, low to high
-const CATEGORY_ORDER = [
-  '0–5th percentile', '5th–10th percentile', '10th–15th percentile', '15th–20th percentile',
-  '20th–25th percentile', '25th–30th percentile', '30th–35th percentile', '35th–40th percentile',
-  '40th–45th percentile', '45th–50th percentile', '50th–55th percentile', '55th–60th percentile',
-  '60th–65th percentile', '65th–70th percentile', '70th–75th percentile', '75th–80th percentile',
-  '80th–85th percentile', '85th–90th percentile', '90th–95th percentile', '95th–100th percentile'
-];
-
-// CartoCSS-matched 20-step colormaps, low percentile -> high percentile
+// 20-step colormaps, low -> high. Each block's fill color is stored in the
+// data's `color` field; these are only used to draw the legend gradient.
 const COLOR_SCHEMES = {
   land: [
     '#fde725', '#dde318', '#bade28', '#95d840', '#75d054',
@@ -36,13 +28,6 @@ const COLOR_SCHEMES = {
 const STORYMAP_LINK =
   '<a href="https://arcg.is/1SmW1y5" target="_blank" rel="noopener">' +
   '<strong>StoryMap &amp; Methodology</strong> ↗</a>';
-
-function buildFillColorExpression(schemeKey) {
-  const colors = COLOR_SCHEMES[schemeKey];
-  const matchPairs = [];
-  CATEGORY_ORDER.forEach((cat, i) => { matchPairs.push(cat, colors[i]); });
-  return ['match', ['get', 'category'], ...matchPairs, '#cccccc'];
-}
 
 function renderLegend(schemeKey) {
   const colors = COLOR_SCHEMES[schemeKey];
@@ -148,7 +133,7 @@ async function init() {
       id: 'blocks-fill',
       type: 'fill',
       source: 'blocks',
-      paint: { 'fill-color': buildFillColorExpression(COLOR_SCHEME_KEY), 'fill-opacity': 0.8 }
+      paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.8 }
     });
     map.addLayer({
       id: 'blocks-outline',
